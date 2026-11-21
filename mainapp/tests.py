@@ -1,3 +1,5 @@
+from django.contrib.staticfiles import finders
+from django.templatetags.static import static
 from django.test import SimpleTestCase
 from django.urls import reverse
 
@@ -14,3 +16,10 @@ class HomePageTests(SimpleTestCase):
         response = self.client.get(reverse("index"))
         self.assertContains(response, "<title>Online Job Portal</title>", html=True)
         self.assertContains(response, "<h1>Online Job Portal</h1>", html=True)
+
+    def test_home_page_loads_available_bootstrap_files(self):
+        response = self.client.get(reverse("index"))
+        for asset in ("css/bootstrap.css", "js/bootstrap.js"):
+            with self.subTest(asset=asset):
+                self.assertIsNotNone(finders.find(asset))
+                self.assertContains(response, f'"{static(asset)}"')
