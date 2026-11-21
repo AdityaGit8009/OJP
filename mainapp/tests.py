@@ -23,3 +23,13 @@ class HomePageTests(SimpleTestCase):
             with self.subTest(asset=asset):
                 self.assertIsNotNone(finders.find(asset))
                 self.assertContains(response, f'"{static(asset)}"')
+
+
+class StaffAdminTests(SimpleTestCase):
+    def test_staff_link_leads_anonymous_visitors_to_the_admin_login(self):
+        home = self.client.get(reverse("index"))
+        self.assertContains(home, 'href="/admin/"')
+
+        response = self.client.get("/admin/", follow=True)
+        self.assertRedirects(response, f'{reverse("admin:login")}?next=/admin/')
+        self.assertTemplateUsed(response, "admin/login.html")
