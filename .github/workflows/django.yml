@@ -1,0 +1,27 @@
+name: Django checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Django
+        run: python -m pip install -r requirements.txt
+      - name: Check the project and apply migrations
+        run: |
+          python manage.py check
+          python manage.py migrate --noinput
+      - name: Run the tests
+        run: python manage.py test
