@@ -1,0 +1,9 @@
+# Local Python environment and bytecode
+.venv/
+__pycache__/
+*.py[cod]
+
+# SQLite creates these beside the development database during writes.
+*.sqlite3-journal
+*.sqlite3-shm
+*.sqlite3-wal
