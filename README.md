@@ -19,9 +19,7 @@
 
 **OJP (Online Job Portal)** is a web application project built with **Python and Django**. Its goal is to provide a central platform where candidates can discover opportunities and employers can manage recruitment activities.
 
-The current repository contains the **initial Django project structure**, a `mainapp` application, a basic index view and template, Django admin configuration, and a local SQLite database. The full job portal functionality described in the roadmap below is **planned, not yet implemented**.
-
-> 🚧 **Project status:** Early-stage development / foundational scaffold. This repository should not yet be treated as a complete production-ready recruitment platform.
+The project currently serves a public landing page and Django's staff administration site. Candidate and employer workflows are on the roadmap below.
 
 ## 🛠️ Technology Stack
 
@@ -31,18 +29,17 @@ The current repository contains the **initial Django project structure**, a `mai
 | Framework | Django 5.2 | Routing, application structure, admin and server-side rendering |
 | Database | SQLite | Local development database |
 | Templates | Django Templates | HTML rendering |
+| Front end | Bootstrap 5.3.8 | Local CSS and JavaScript for the landing page |
 | Version control | Git & GitHub | Source code management |
 
 ## ✅ What Is Currently Available
 
-- Django 5.2 project configuration (`jobportal`).
-- `mainapp` Django application registered in `INSTALLED_APPS`.
-- An `index` view that renders `index.html`.
-- Basic template inheritance through `base.html`.
-- Django's built-in admin route (`/admin/`).
-- SQLite database configuration for local development.
+| Path | What visitors can do |
+|---|---|
+| `/` | Read the project status and open the source repository, issue tracker or staff administration. |
+| `/admin/` | Sign in with a local staff account. A superuser can manage Django users and groups. |
 
-**Important:** Job listings, accounts for employers/job seekers, applications, resume uploads and recruitment dashboards have **not been verified as implemented** in the currently available source code.
+The `index` view in `mainapp` renders `index.html`, which extends the shared `base.html` layout. Django serves the bundled Bootstrap assets during local development.
 
 ## 🗺️ Planned Features / Roadmap
 
@@ -57,24 +54,28 @@ The current repository contains the **initial Django project structure**, a `mai
 | Employer dashboard | Review applicants and manage postings | Planned |
 | Candidate dashboard | Manage profile, applications and saved jobs | Planned |
 | Notifications | Updates about application progress | Planned |
-| Deployment hardening | Environment settings, tests and secure hosting | Planned |
+| Deployment hardening | Production settings and secure hosting | Planned |
 
 ## 🏗️ Project Structure
 
 ```text
 OJP/
-├── jobportal/             # Django project settings and URL routing
-├── mainapp/               # Main Django application
-│   ├── models.py          # Currently contains Django's model scaffold
-│   ├── views.py           # Contains index view
-│   └── templates/
-│       └── index.html     # Basic page template
-├── db.sqlite3             # Local SQLite database
-├── manage.py              # Django management entry point
-└── README.md              # Project documentation
+├── .github/workflows/django.yml  # Continuous integration
+├── jobportal/
+│   ├── settings.py               # Installed apps, database and template settings
+│   └── urls.py                   # Home and admin routes
+├── mainapp/
+│   ├── static/                   # Bootstrap CSS and JavaScript
+│   ├── templates/
+│   │   ├── about.html            # Standalone draft template
+│   │   ├── base.html             # Shared navigation, assets and footer
+│   │   └── index.html            # Public landing page
+│   ├── tests.py                  # Home page, static assets and staff login checks
+│   └── views.py                  # Index view
+├── db.sqlite3                    # Empty until local migrations run
+├── manage.py                     # Django management entry point
+└── requirements.txt              # Django dependency
 ```
-
-*This is a simplified layout; other Django-generated files may also be present.*
 
 ## ⚙️ Getting Started
 
@@ -113,46 +114,40 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-### 4. Fix the current URL import issue
+### 4. Initialize the local database
 
-The existing `jobportal/urls.py` references `view.index` without importing `view`. Replace its relevant code with:
-
-```python
-from django.contrib import admin
-from django.urls import path
-from mainapp import views
-
-urlpatterns = [
-    path("admin/", admin.site.urls),
-    path("", views.index, name="index"),
-]
-```
-
-This adjustment is needed before starting the current project successfully.
-
-### 5. Apply database migrations
+The repository includes an empty SQLite file. Migrations create the tables used by Django authentication, sessions and the admin.
 
 ```bash
 python manage.py migrate
 ```
 
-### 6. Run the development server
+### 5. Run the development server
 
 ```bash
 python manage.py runserver
 ```
 
-Open **http://127.0.0.1:8000/** in your browser.
+Open the [local home page](http://127.0.0.1:8000/).
 
-### Optional: Access the Django admin
+### Access the Django admin
+
+To create the first local administrator, run this command with the virtual environment active.
 
 ```bash
 python manage.py createsuperuser
 ```
 
-Visit **http://127.0.0.1:8000/admin/** and sign in with the account you created.
+Sign in with that account at the [local administration site](http://127.0.0.1:8000/admin/).
 
-> The index template currently has an empty `main` block, so the home page might display little content. A working base template and more complete UI are still needed.
+## Running the checks
+
+```bash
+python manage.py check
+python manage.py test
+```
+
+The tests request the home page, check its templates and Bootstrap files, and follow the staff link to the login screen. GitHub Actions also applies migrations on a fresh runner for pushes and pull requests to `main`.
 
 ## 🔁 Proposed User Journey
 
@@ -167,7 +162,7 @@ flowchart LR
     G --> H[Review applications]
 ```
 
-*Conceptual future workflow; not a description of features already implemented.*
+*This diagram shows the planned candidate and employer workflows.*
 
 ## 🔒 Security and Production Readiness
 
@@ -176,8 +171,8 @@ The project currently uses development settings, including `DEBUG = True` and a 
 1. **Rotate the exposed secret key** and load it from an environment variable.
 2. Set `DEBUG = False` and configure `ALLOWED_HOSTS`.
 3. Move private configuration and credentials out of source control.
-4. Review whether the committed `db.sqlite3` contains any data that should not be public.
-5. Add authentication, authorization, validation and automated tests.
+4. Keep local account data out of version control and provide a separate deployment database.
+5. Define access controls and validation for future candidate and employer features.
 6. Run `python manage.py check --deploy` and follow Django's deployment checklist.
 
 **Do not deploy the repository as-is to a public production server.**
