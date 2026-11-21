@@ -80,7 +80,7 @@ OJP/
 
 ### Prerequisites
 
-- Python 3 installed
+- Python 3.12 (used for development and testing)
 - Git installed
 - `pip` available
 
@@ -110,10 +110,8 @@ source .venv/bin/activate
 ### 3. Install Django
 
 ```bash
-python -m pip install "Django>=5.2,<5.3"
+python -m pip install -r requirements.txt
 ```
-
-> The current repository does not expose a dependency lockfile in its root. The command above installs the Django version family indicated in the project settings.
 
 ### 4. Fix the current URL import issue
 
