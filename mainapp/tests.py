@@ -9,3 +9,8 @@ class HomePageTests(SimpleTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "index.html")
         self.assertTemplateUsed(response, "base.html")
+
+    def test_home_page_identifies_the_portal(self):
+        response = self.client.get(reverse("index"))
+        self.assertContains(response, "<title>Online Job Portal</title>", html=True)
+        self.assertContains(response, "<h1>Online Job Portal</h1>", html=True)
