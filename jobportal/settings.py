@@ -20,7 +20,7 @@ from django.core.exceptions import ImproperlyConfigured
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-HOSTED = environ.get('VERCEL_ENV') in {'preview', 'production'}
+HOSTED = environ.get('OJP_HOSTED') == '1' or environ.get('VERCEL_ENV') in {'preview', 'production'}
 DEBUG = not HOSTED and environ.get('OJP_DEBUG', '1') == '1'
 
 SECRET_KEY = environ.get('OJP_SECRET_KEY')
