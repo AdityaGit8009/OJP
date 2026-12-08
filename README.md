@@ -198,3 +198,11 @@ Suggestions, issues and improvements are welcome. Please use [GitHub Issues](htt
 ⭐ If you find this project interesting, consider starring the repository!
 
 </div>
+
+### Hosted Django demo
+
+For a personal demo on Vercel, create a dedicated empty PostgreSQL database and connect it to the project as `DATABASE_URL`. Set a generated `OJP_SECRET_KEY` in Vercel's production environment. Django uses the project and deployment hostnames supplied by Vercel. Add extra hostnames with the comma-separated `OJP_ALLOWED_HOSTS` setting.
+
+In a separate local shell, set `OJP_DATABASE_URL` to the hosted database connection string. Run `python manage.py migrate --noinput` once before putting the demo online. Use `python manage.py createsuperuser` to provision staff directly against that database. The public site shows the current portal homepage and staff sign-in. Keep the demo database limited to synthetic or empty records.
+
+Vercel collects the static files for the project and Django admin. The local SQLite database and environment files are excluded from deployment.
