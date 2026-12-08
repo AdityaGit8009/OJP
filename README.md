@@ -206,3 +206,5 @@ For a personal demo on Vercel, create a dedicated empty PostgreSQL database and 
 In a separate local shell, set `OJP_DATABASE_URL` to the hosted database connection string. Run `python manage.py migrate --noinput` once before putting the demo online. Use `python manage.py createsuperuser` to provision staff directly against that database. The public site shows the current portal homepage and staff sign-in. Keep the demo database limited to synthetic or empty records.
 
 Vercel collects the static files for the project and Django admin. The local SQLite database and environment files are excluded from deployment.
+
+For a limited public preview while the database is being provisioned, set `OJP_PUBLIC_PREVIEW=1`. This serves the existing homepage with a preview message and omits the staff routes. Remove that setting and redeploy after configuring PostgreSQL and applying migrations.

@@ -21,6 +21,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 HOSTED = environ.get('OJP_HOSTED') == '1' or environ.get('VERCEL_ENV') in {'preview', 'production'}
+PUBLIC_PREVIEW = HOSTED and environ.get('OJP_PUBLIC_PREVIEW') == '1'
 DEBUG = not HOSTED and environ.get('OJP_DEBUG', '1') == '1'
 
 SECRET_KEY = environ.get('OJP_SECRET_KEY')
@@ -69,7 +70,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'jobportal.urls'
+ROOT_URLCONF = 'jobportal.preview_urls' if PUBLIC_PREVIEW else 'jobportal.urls'
 
 TEMPLATES = [
     {
@@ -95,7 +96,9 @@ WSGI_APPLICATION = 'jobportal.wsgi.application'
 database_url = environ.get('OJP_DATABASE_URL')
 if HOSTED and not database_url:
     database_url = environ.get('DATABASE_URL')
-if database_url:
+if PUBLIC_PREVIEW:
+    database = {'ENGINE': 'django.db.backends.dummy'}
+elif database_url:
     database = dj_database_url.parse(database_url, ssl_require=HOSTED)
     if database['ENGINE'] == 'django.db.backends.postgresql':
         database['DISABLE_SERVER_SIDE_CURSORS'] = True
@@ -104,7 +107,7 @@ elif HOSTED:
 else:
     database = {'ENGINE': 'django.db.backends.sqlite3', 'NAME': BASE_DIR / 'db.sqlite3'}
 
-if HOSTED and database['ENGINE'] != 'django.db.backends.postgresql':
+if HOSTED and not PUBLIC_PREVIEW and database['ENGINE'] != 'django.db.backends.postgresql':
     raise ImproperlyConfigured('The hosted instance requires a durable PostgreSQL database.')
 
 DATABASES = {'default': database}
