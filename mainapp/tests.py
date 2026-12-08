@@ -1,6 +1,6 @@
 from django.contrib.staticfiles import finders
 from django.templatetags.static import static
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 
 
@@ -33,3 +33,12 @@ class StaffAdminTests(SimpleTestCase):
         response = self.client.get("/admin/", follow=True)
         self.assertRedirects(response, f'{reverse("admin:login")}?next=/admin/')
         self.assertTemplateUsed(response, "admin/login.html")
+
+@override_settings(PUBLIC_PREVIEW=True, ROOT_URLCONF="jobportal.preview_urls")
+class PublicPreviewTests(SimpleTestCase):
+    def test_public_preview_serves_the_homepage_without_staff_routes(self):
+        home = self.client.get(reverse("index"))
+        self.assertContains(home, "This is a public preview")
+        self.assertNotContains(home, 'href="/admin/"')
+        self.assertEqual(self.client.get("/admin/").status_code, 404)
+        self.assertEqual(self.client.get("/admin/login/").status_code, 404)

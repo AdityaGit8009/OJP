@@ -10,22 +10,42 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+from os import environ
 from pathlib import Path
+
+import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+HOSTED = environ.get('OJP_HOSTED') == '1' or environ.get('VERCEL_ENV') in {'preview', 'production'}
+PUBLIC_PREVIEW = HOSTED and environ.get('OJP_PUBLIC_PREVIEW') == '1'
+DEBUG = not HOSTED and environ.get('OJP_DEBUG', '1') == '1'
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-i*e(4&@kry@f#ul@e5*!389@u0ri$zo%3nzs6c5294vad-@72g'
+SECRET_KEY = environ.get('OJP_SECRET_KEY')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured('Set OJP_SECRET_KEY before starting a hosted instance.')
+    SECRET_KEY = 'django-insecure-local-job-portal-development-only'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+ALLOWED_HOSTS = [
+    host.strip() for host in environ.get('OJP_ALLOWED_HOSTS', '').split(',') if host.strip()
+]
+if HOSTED:
+    ALLOWED_HOSTS.extend(
+        environ[name] for name in ('VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL')
+        if environ.get(name)
+    )
+    # Vercel sets this header for the protocol of the original request.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
-ALLOWED_HOSTS = []
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
 
 
 # Application definition
@@ -50,7 +70,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'jobportal.urls'
+ROOT_URLCONF = 'jobportal.preview_urls' if PUBLIC_PREVIEW else 'jobportal.urls'
 
 TEMPLATES = [
     {
@@ -73,12 +93,24 @@ WSGI_APPLICATION = 'jobportal.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
+database_url = environ.get('OJP_DATABASE_URL')
+if HOSTED and not database_url:
+    database_url = environ.get('DATABASE_URL')
+if PUBLIC_PREVIEW:
+    database = {'ENGINE': 'django.db.backends.dummy'}
+elif database_url:
+    database = dj_database_url.parse(database_url, ssl_require=HOSTED)
+    if database['ENGINE'] == 'django.db.backends.postgresql':
+        database['DISABLE_SERVER_SIDE_CURSORS'] = True
+elif HOSTED:
+    raise ImproperlyConfigured('Set DATABASE_URL to a PostgreSQL connection before deploying.')
+else:
+    database = {'ENGINE': 'django.db.backends.sqlite3', 'NAME': BASE_DIR / 'db.sqlite3'}
+
+if HOSTED and not PUBLIC_PREVIEW and database['ENGINE'] != 'django.db.backends.postgresql':
+    raise ImproperlyConfigured('The hosted instance requires a durable PostgreSQL database.')
+
+DATABASES = {'default': database}
 
 
 # Password validation
